@@ -1,0 +1,17 @@
+# Checks once a month for newer versions of the libraries in pom.xml, in one pull request, offering a
+# release only once it is a week old, by which time a bad one has usually been pulled.
+# Major versions are left out: the example runs on Java 8, and a new major usually needs a newer one.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      maven:
+        patterns: ["*"]
