@@ -13,8 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.net.ServerSocket;
+import java.net.Socket;
 import java.util.Map;
 import java.util.UUID;
 
@@ -160,15 +159,13 @@ class TrafficParrotDialogFlowTest {
 
     @BeforeEach
     void checkTrafficParrotRunning() {
-        if (portIsAvailable(TRAFFIC_PARROT_HOST, TRAFFIC_PARROT_NON_TLS_PORT)) {
-            fail("Could not find Traffic Parrot running on " + TRAFFIC_PARROT_HOST + " with non-TLS gRPC port " + TRAFFIC_PARROT_NON_TLS_PORT + ". Please see README.txt for instructions.");
+        if (!isListening(TRAFFIC_PARROT_HOST, TRAFFIC_PARROT_NON_TLS_PORT)) {
+            fail("Could not find Traffic Parrot running on " + TRAFFIC_PARROT_HOST + " with non-TLS gRPC port " + TRAFFIC_PARROT_NON_TLS_PORT + ". Please see README.md for instructions.");
         }
     }
 
-    private static boolean portIsAvailable(String host, int port) {
-        try (ServerSocket serverSocket = new ServerSocket()) {
-            serverSocket.setReuseAddress(true);
-            serverSocket.bind(new InetSocketAddress(host, port));
+    private static boolean isListening(String host, int port) {
+        try (Socket ignored = new Socket(host, port)) {
             return true;
         } catch (IOException e) {
             return false;
